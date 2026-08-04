@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ahmed Salah — SOC Analyst & Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0e14;
+    --bg-panel: #0f1520;
+    --bg-panel-2: #121a26;
+    --line: #1c2635;
+    --text: #dfe8f1;
+    --muted: #7c8ba1;
+    --accent: #4adeb0;
+    --accent-dim: #2e8f75;
+    --amber: #f0a83e;
+    --red: #ef5b6e;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+    --arabic: 'Cairo', sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  body[dir="rtl"]{ font-family:var(--arabic); }
+  body[dir="rtl"] .mono{ font-family:var(--mono), var(--arabic); }
+
+  /* scanline texture */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background:repeating-linear-gradient(180deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
+    pointer-events:none;
+    z-index:9999;
+  }
+
+  .mono{font-family:var(--mono);}
+  a{color:inherit; text-decoration:none;}
+
+  ::selection{background:var(--accent); color:#04140e;}
+
+  /* ===== Top bar ===== */
+  header.topbar{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 5vw;
+    background:rgba(10,14,20,0.82);
+    backdrop-filter: blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-family:var(--mono); font-weight:700; letter-spacing:0.02em;
+    font-size:15px;
+  }
+  .brand .dot{
+    width:9px;height:9px;border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 10px var(--accent), 0 0 2px var(--accent);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+
+  nav.navlinks{ display:flex; gap:28px; }
+  nav.navlinks a{
+    font-family:var(--mono); font-size:12.5px; letter-spacing:0.06em;
+    text-transform:uppercase; color:var(--muted);
+    transition:color .2s;
+    position:relative;
+  }
+  nav.navlinks a:hover{ color:var(--accent); }
+  body[dir="rtl"] nav.navlinks a{ font-family: var(--arabic); text-transform:none; font-size:14px;}
+
+  .topbar-right{ display:flex; align-items:center; gap:18px; }
+
+  .langtoggle{
+    display:flex; border:1px solid var(--line); border-radius:6px; overflow:hidden;
+    font-family:var(--mono); font-size:12px;
+  }
+  .langtoggle button{
+    padding:7px 12px; background:transparent; border:none; color:var(--muted); cursor:pointer;
+    transition:all .2s;
+  }
+  .langtoggle button.active{ background:var(--accent); color:#04140e; font-weight:700; }
+
+  @media(max-width:820px){ nav.navlinks{ display:none; } }
+
+  /* ===== Hero ===== */
+  .hero{
+    min-height:100vh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:120px 5vw 60px;
+    position:relative;
+    border-bottom:1px solid var(--line);
+  }
+  .hero::after{
+    content:"";
+    position:absolute; top:0; right:0; width:40%; height:100%;
+    background:
+      radial-gradient(circle at 80% 20%, rgba(74,222,176,0.08), transparent 60%);
+    pointer-events:none;
+  }
+
+  .terminal{
+    max-width:640px;
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,0.6);
+    margin-bottom:44px;
+    overflow:hidden;
+  }
+  .terminal-bar{
+    display:flex; align-items:center; gap:8px;
+    padding:10px 14px; background:var(--bg-panel-2);
+    border-bottom:1px solid var(--line);
+  }
+  .terminal-bar span{ width:10px; height:10px; border-radius:50%; display:inline-block; }
+  .terminal-bar .r{background:#4a3238;} .terminal-bar .y{background:#4a4030;} .terminal-bar .g{background:#2e4a3a;}
+  .terminal-bar .title{ margin-inline-start:10px; font-family:var(--mono); font-size:11.5px; color:var(--muted); }
+  .terminal-body{ padding:18px 20px 22px; font-family:var(--mono); font-size:13.5px; color:var(--muted); }
+  .terminal-body .ln{ margin-bottom:6px; white-space:pre-wrap; }
+  .terminal-body .prompt{ color:var(--accent); }
+  .terminal-body .out{ color:var(--text); }
+  .terminal-body .tag-ok{ color:var(--accent); }
+  .cursor{
+    display:inline-block; width:8px; height:15px; background:var(--accent);
+    animation: blink 1s step-end infinite; vertical-align:middle; margin-inline-start:2px;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .hero h1{
+    font-family:var(--mono);
+    font-size:clamp(34px, 5.4vw, 68px);
+    font-weight:800;
+    letter-spacing:-0.01em;
+    line-height:1.05;
+    max-width:900px;
+  }
+  body[dir="rtl"] .hero h1{ font-family:var(--arabic); font-weight:800; }
+  .hero h1 .accent{ color:var(--accent); }
+
+  .hero p.lede{
+    margin-top:20px;
+    max-width:620px;
+    font-size:17px;
+    color:var(--muted);
+  }
+
+  .hero-tags{
+    display:flex; flex-wrap:wrap; gap:10px;
+    margin-top:28px;
+  }
+  .hero-tags span{
+    font-family:var(--mono); font-size:11.5px; letter-spacing:0.04em;
+    padding:6px 12px; border:1px solid var(--line); border-radius:20px;
+    color:var(--muted);
+  }
+  body[dir="rtl"] .hero-tags span{ font-family:var(--arabic); font-size:13px; }
+  .hero-tags span::before{ content:"● "; color:var(--accent); }
+
+  .hero-cta{ margin-top:36px; display:flex; gap:14px; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--mono); font-size:13px; letter-spacing:0.03em;
+    padding:13px 24px; border-radius:7px; cursor:pointer; border:1px solid transparent;
+    transition:transform .15s, box-shadow .15s;
+  }
+  body[dir="rtl"] .btn{ font-family:var(--arabic); font-size:14.5px; }
+  .btn-primary{ background:var(--accent); color:#04140e; font-weight:700; }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 8px 20px -6px rgba(74,222,176,0.45); }
+  .btn-ghost{ border-color:var(--line); color:var(--text); }
+  .btn-ghost:hover{ border-color:var(--accent); color:var(--accent); }
+
+  /* ===== Section shared ===== */
+  section{ padding:110px 5vw; border-bottom:1px solid var(--line); position:relative; }
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--accent); display:flex; align-items:center; gap:10px; margin-bottom:16px;
+  }
+  body[dir="rtl"] .eyebrow{ font-family:var(--arabic); font-size:14px; letter-spacing:0; text-transform:none;}
+  .eyebrow::before{ content:""; width:26px; height:1px; background:var(--accent); }
+  .sec-title{ font-family:var(--mono); font-size:clamp(26px,3.4vw,42px); font-weight:800; margin-bottom:18px; max-width:760px;}
+  body[dir="rtl"] .sec-title{ font-family:var(--arabic); }
+  .sec-desc{ color:var(--muted); max-width:640px; font-size:15.5px; margin-bottom:56px; }
+
+  /* ===== About ===== */
+  .about-grid{ display:grid; grid-template-columns:1.1fr 0.9fr; gap:60px; align-items:start; }
+  @media(max-width:860px){ .about-grid{ grid-template-columns:1fr; } }
+  .about-text p{ color:var(--muted); margin-bottom:16px; font-size:15.5px; max-width:520px;}
+  .about-text strong{ color:var(--text); }
+
+  .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .stat-cell{ background:var(--bg-panel); padding:24px; }
+  .stat-cell .num{ font-family:var(--mono); font-size:26px; font-weight:800; color:var(--accent); }
+  .stat-cell .lbl{ margin-top:6px; font-size:12.5px; color:var(--muted); letter-spacing:0.02em;}
+  body[dir="rtl"] .stat-cell .lbl{ font-size:14px; }
+
+  /* ===== Skills ===== */
+  .skills-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; }
+  .skill-card{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:10px; padding:24px;
+    transition:border-color .2s, transform .2s;
+  }
+  .skill-card:hover{ border-color:var(--accent-dim); transform:translateY(-3px); }
+  .skill-card .idx{ font-family:var(--mono); font-size:11px; color:var(--muted); letter-spacing:0.1em; margin-bottom:12px; }
+  .skill-card h3{ font-family:var(--mono); font-size:16px; margin-bottom:10px; color:var(--text); }
+  body[dir="rtl"] .skill-card h3{ font-family:var(--arabic); font-size:17px; }
+  .skill-card p{ color:var(--muted); font-size:13.5px; }
+  .skill-card .bar{ margin-top:16px; height:4px; background:var(--line); border-radius:3px; overflow:hidden; }
+  .skill-card .bar span{ display:block; height:100%; background:linear-gradient(90deg, var(--accent-dim), var(--accent)); }
+
+  /* ===== Education ===== */
+  .edu-list{ display:flex; flex-direction:column; }
+  .edu-item{
+    display:grid; grid-template-columns:220px 1fr; gap:30px;
+    padding:28px 0; border-top:1px solid var(--line);
+  }
+  .edu-item:last-child{ border-bottom:1px solid var(--line); }
+  @media(max-width:700px){ .edu-item{ grid-template-columns:1fr; gap:8px; } }
+  .edu-tag{ font-family:var(--mono); font-size:12px; color:var(--accent); letter-spacing:0.05em; }
+  body[dir="rtl"] .edu-tag{ font-family:var(--arabic); font-size:14px; }
+  .edu-item h3{ font-size:19px; margin-bottom:6px; }
+  .edu-item .school{ color:var(--muted); font-size:14px; margin-bottom:12px; }
+  .chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{ font-family:var(--mono); font-size:11px; padding:4px 10px; border:1px solid var(--line); border-radius:5px; color:var(--muted); }
+  body[dir="rtl"] .chip{ font-family:var(--arabic); font-size:13px; }
+
+  /* ===== Certificates ===== */
+  .cert-wrap{
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:50px; align-items:center;
+  }
+  @media(max-width:860px){ .cert-wrap{ grid-template-columns:1fr; } }
+  .cert-frame{
+    border:1px solid var(--line); border-radius:12px; overflow:hidden;
+    background:var(--bg-panel); position:relative;
+    box-shadow:0 30px 70px -30px rgba(0,0,0,0.7);
+  }
+  .cert-frame img{ width:100%; display:block; }
+  .cert-frame .corner{
+    position:absolute; top:14px; right:14px;
+    font-family:var(--mono); font-size:10.5px; color:var(--accent);
+    background:rgba(10,14,20,0.85); border:1px solid var(--accent-dim);
+    padding:4px 9px; border-radius:5px; letter-spacing:0.05em;
+  }
+  body[dir="rtl"] .cert-frame .corner{ right:auto; left:14px; }
+
+  .cert-info h3{ font-family:var(--mono); font-size:22px; margin-bottom:14px; }
+  body[dir="rtl"] .cert-info h3{ font-family:var(--arabic); }
+  .cert-info p{ color:var(--muted); font-size:14.5px; margin-bottom:20px; }
+  .cert-meta{ display:flex; flex-direction:column; gap:10px; }
+  .cert-meta div{ display:flex; justify-content:space-between; border-bottom:1px dashed var(--line); padding-bottom:8px; font-family:var(--mono); font-size:12.5px; }
+  body[dir="rtl"] .cert-meta div{ font-family:var(--arabic); font-size:14px; }
+  .cert-meta div b{ color:var(--text); font-weight:600;}
+  .cert-meta div span{ color:var(--muted); }
+
+  /* ===== Contact ===== */
+  .contact{ border-bottom:none; text-align:center; padding-bottom:60px; }
+  .contact .sec-title{ margin-left:auto; margin-right:auto; }
+  .contact-links{ display:flex; justify-content:center; gap:16px; flex-wrap:wrap; margin-top:38px; }
+  .contact-card{
+    display:flex; align-items:center; gap:12px;
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:10px;
+    padding:16px 22px; min-width:220px; justify-content:center;
+    transition:border-color .2s, transform .2s;
+  }
+  .contact-card:hover{ border-color:var(--accent); transform:translateY(-3px); }
+  .contact-card .ico{ color:var(--accent); font-family:var(--mono); font-weight:700; }
+  .contact-card .val{ font-family:var(--mono); font-size:13px; }
+  body[dir="rtl"] .contact-card .val{ font-family:var(--arabic); font-size:14.5px; }
+
+  footer{ text-align:center; padding:30px 5vw 40px; font-family:var(--mono); font-size:11.5px; color:var(--muted); }
+  body[dir="rtl"] footer{ font-family:var(--arabic); font-size:13px; }
+
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.show{ opacity:1; transform:translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body dir="ltr">
+
+<header class="topbar">
+  <div class="brand"><span class="dot"></span><span data-i18n="brandname">AHMED_SALAH</span></div>
+  <nav class="navlinks">
+    <a href="#about" data-i18n="nav_about">About</a>
+    <a href="#skills" data-i18n="nav_skills">Skills</a>
+    <a href="#education" data-i18n="nav_edu">Education</a>
+    <a href="#certificates" data-i18n="nav_cert">Certificates</a>
+    <a href="#contact" data-i18n="nav_contact">Contact</a>
+  </nav>
+  <div class="topbar-right">
+    <div class="langtoggle">
+      <button id="btn-en" class="active" onclick="setLang('en')">EN</button>
+      <button id="btn-ar" onclick="setLang('ar')">AR</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="terminal">
+    <div class="terminal-bar">
+      <span class="r"></span><span class="y"></span><span class="g"></span>
+      <span class="title mono">whoami.sh</span>
+    </div>
+    <div class="terminal-body">
+      <div class="ln"><span class="prompt">$</span> <span data-i18n="term1">whoami</span></div>
+      <div class="ln out">ahmed.salah — <span data-i18n="term_role" class="tag-ok">SOC Analyst / Developer</span></div>
+      <div class="ln"><span class="prompt">$</span> <span data-i18n="term2">cat status.log</span></div>
+      <div class="ln out" data-i18n="term_status">[OK] monitoring active — threats triaged, code shipped.<span class="cursor"></span></div>
+    </div>
+  </div>
+
+  <h1 data-i18n="hero_title">I defend systems<br>and I <span class="accent">build</span> them.</h1>
+  <p class="lede" data-i18n="hero_lede">Ahmed Salah — a SOC Analyst and developer who watches the logs by day and writes the code by night. Comfortable across networking, security operations, and full-stack development.</p>
+
+  <div class="hero-tags">
+    <span data-i18n="tag1">SOC Analysis</span>
+    <span data-i18n="tag2">Networking (CCNA)</span>
+    <span data-i18n="tag3">Linux</span>
+    <span data-i18n="tag4">Full Stack Development</span>
+    <span data-i18n="tag5">Java · Python · R</span>
+    <span data-i18n="tag6">SQL</span>
+  </div>
+
+  <div class="hero-cta">
+    <a class="btn btn-primary" href="#certificates" data-i18n="cta1">View Certificates</a>
+    <a class="btn btn-ghost" href="#contact" data-i18n="cta2">Get in Touch</a>
+  </div>
+</section>
+
+<section id="about">
+  <div class="eyebrow" data-i18n="eyebrow_about">Profile</div>
+  <h2 class="sec-title reveal" data-i18n="about_title">Security mindset, builder's hands.</h2>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p data-i18n="about_p1">Ahmed is a Computer Science student and <strong data-i18n="about_p1_strong">SOC Analyst</strong> who approaches technology from both sides of the fence — securing systems and building them.</p>
+      <p data-i18n="about_p2">His work blends threat monitoring and incident awareness with hands-on programming, covering full-stack development, databases, and scripting.</p>
+      <p data-i18n="about_p3">He's equally comfortable reading a network log as he is writing an application, with a solid grounding in Linux, networking fundamentals, and problem-solving.</p>
+    </div>
+    <div class="stat-grid reveal">
+      <div class="stat-cell"><div class="num">3.8</div><div class="lbl" data-i18n="stat1">CGPA — Computer Science</div></div>
+      <div class="stat-cell"><div class="num">4</div><div class="lbl" data-i18n="stat2">Languages Spoken</div></div>
+      <div class="stat-cell"><div class="num">3</div><div class="lbl" data-i18n="stat3">Programming Languages</div></div>
+      <div class="stat-cell"><div class="num">SOC</div><div class="lbl" data-i18n="stat4">Security Focus Area</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="eyebrow" data-i18n="eyebrow_skills">Capabilities</div>
+  <h2 class="sec-title reveal" data-i18n="skills_title">What Ahmed works with.</h2>
+  <p class="sec-desc reveal" data-i18n="skills_desc">A mix of security operations know-how and software development fundamentals.</p>
+  <div class="skills-grid">
+    <div class="skill-card reveal">
+      <div class="idx mono">01</div>
+      <h3 data-i18n="sk1_title">SOC & Security Ops</h3>
+      <p data-i18n="sk1_desc">Monitoring, triage and understanding of security practices protecting critical systems.</p>
+      <div class="bar"><span style="width:88%"></span></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="idx mono">02</div>
+      <h3 data-i18n="sk2_title">Networking (CCNA)</h3>
+      <p data-i18n="sk2_desc">Core networking concepts and infrastructure fundamentals.</p>
+      <div class="bar"><span style="width:75%"></span></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="idx mono">03</div>
+      <h3 data-i18n="sk3_title">Linux</h3>
+      <p data-i18n="sk3_desc">Comfortable operating and troubleshooting in Linux environments.</p>
+      <div class="bar"><span style="width:80%"></span></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="idx mono">04</div>
+      <h3 data-i18n="sk4_title">Full Stack Development</h3>
+      <p data-i18n="sk4_desc">Building applications across the front end and back end.</p>
+      <div class="bar"><span style="width:82%"></span></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="idx mono">05</div>
+      <h3 data-i18n="sk5_title">Programming Languages</h3>
+      <p data-i18n="sk5_desc">Java, Python and R for scripting, automation and application logic.</p>
+      <div class="bar"><span style="width:85%"></span></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="idx mono">06</div>
+      <h3 data-i18n="sk6_title">Databases (SQL)</h3>
+      <p data-i18n="sk6_desc">Fundamentals of relational databases and query writing.</p>
+      <div class="bar"><span style="width:70%"></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="education">
+  <div class="eyebrow" data-i18n="eyebrow_edu">Background</div>
+  <h2 class="sec-title reveal" data-i18n="edu_title">Education.</h2>
+  <div class="edu-list">
+    <div class="edu-item reveal">
+      <div class="edu-tag mono" data-i18n="edu1_tag">BACHELOR'S DEGREE</div>
+      <div>
+        <h3 data-i18n="edu1_title">Computer Science (Baccalaureate)</h3>
+        <div class="school" data-i18n="edu1_school">Alexandria National University · CGPA 3.8</div>
+        <div class="chip-row">
+          <span class="chip" data-i18n="chip1">Full Stack Development</span>
+          <span class="chip" data-i18n="chip2">Database Basics (SQL)</span>
+          <span class="chip" data-i18n="chip3">Programming & Scripting</span>
+          <span class="chip" data-i18n="chip4">Java · Python · R</span>
+          <span class="chip" data-i18n="chip5">Problem-Solving</span>
+          <span class="chip" data-i18n="chip6">Networking (CCNA) Basics</span>
+          <span class="chip" data-i18n="chip7">Linux Basics</span>
+        </div>
+      </div>
+    </div>
+    <div class="edu-item reveal">
+      <div class="edu-tag mono" data-i18n="edu2_tag">HIGH SCHOOL DIPLOMA</div>
+      <div>
+        <h3 data-i18n="edu2_title">Zahran Language Schools</h3>
+        <div class="school" data-i18n="edu2_school">General Diploma</div>
+        <div class="chip-row">
+          <span class="chip" data-i18n="chip_lang1">Arabic — Native</span>
+          <span class="chip" data-i18n="chip_lang2">English — Fluent</span>
+          <span class="chip" data-i18n="chip_lang3">German — Basic</span>
+          <span class="chip" data-i18n="chip_lang4">Italian — Basic</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="certificates">
+  <div class="eyebrow" data-i18n="eyebrow_cert">Recognition</div>
+  <h2 class="sec-title reveal" data-i18n="cert_title">Certificates.</h2>
+  <p class="sec-desc reveal" data-i18n="cert_desc">Verified proof of continued learning and hands-on training.</p>
+  <div class="cert-wrap">
+    <div class="cert-frame reveal">
+      <span class="corner mono" data-i18n="cert_verified">VERIFIED</span>
+      <img src="certificate.png" alt="Certificate of Attendance — Generative AI">
+    </div>
+    <div class="cert-info reveal">
+      <h3 data-i18n="cert_name">Certificate of Attendance — Generative AI</h3>
+      <p data-i18n="cert_body">Awarded for participation, completion and understanding of the principles, approaches and best practices of Generative AI, including prompt engineering and responsible AI use.</p>
+      <div class="cert-meta">
+        <div><b data-i18n="cert_field1">Recipient</b><span>Ahmed Salah</span></div>
+        <div><b data-i18n="cert_field2">Focus Area</b><span data-i18n="cert_field2_val">Generative AI</span></div>
+        <div><b data-i18n="cert_field3">Status</b><span data-i18n="cert_field3_val">Completed</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="eyebrow" style="justify-content:center;" data-i18n="eyebrow_contact">Let's Connect</div>
+  <h2 class="sec-title reveal" data-i18n="contact_title">Open to opportunities.</h2>
+  <p class="sec-desc reveal" style="margin-left:auto;margin-right:auto;" data-i18n="contact_desc">Reach out about SOC analyst roles, development work, or a collaboration.</p>
+  <div class="contact-links">
+    <a class="contact-card reveal" href="tel:01551302202">
+      <span class="ico">☎</span><span class="val">01551302202</span>
+    </a>
+    <a class="contact-card reveal" href="mailto:Ahmed.Salah.Ghareeb101@gmail.com">
+      <span class="ico">✉</span><span class="val">Ahmed.Salah.Ghareeb101@gmail.com</span>
+    </a>
+    <a class="contact-card reveal" href="https://www.linkedin.com/in/ahmed-ghareeb-5a49b7324" target="_blank" rel="noopener">
+      <span class="ico">in</span><span class="val">ahmed-ghareeb-5a49b7324</span>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <span data-i18n="footer_text">Built for Ahmed Salah — SOC Analyst & Developer</span>
+</footer>
+
+<script>
+const i18n = {
+  en: {
+    brandname:"AHMED_SALAH",
+    nav_about:"About", nav_skills:"Skills", nav_edu:"Education", nav_cert:"Certificates", nav_contact:"Contact",
+    term1:"whoami", term_role:"SOC Analyst / Developer", term2:"cat status.log",
+    term_status:"[OK] monitoring active — threats triaged, code shipped.",
+    hero_title:'I defend systems<br>and I <span class="accent">build</span> them.',
+    hero_lede:"Ahmed Salah — a SOC Analyst and developer who watches the logs by day and writes the code by night. Comfortable across networking, security operations, and full-stack development.",
+    tag1:"SOC Analysis", tag2:"Networking (CCNA)", tag3:"Linux", tag4:"Full Stack Development", tag5:"Java · Python · R", tag6:"SQL",
+    cta1:"View Certificates", cta2:"Get in Touch",
+    eyebrow_about:"Profile", about_title:"Security mindset, builder's hands.",
+    about_p1:"Ahmed is a Computer Science student and <strong>SOC Analyst</strong> who approaches technology from both sides of the fence — securing systems and building them.",
+    about_p2:"His work blends threat monitoring and incident awareness with hands-on programming, covering full-stack development, databases, and scripting.",
+    about_p3:"He's equally comfortable reading a network log as he is writing an application, with a solid grounding in Linux, networking fundamentals, and problem-solving.",
+    stat1:"CGPA — Computer Science", stat2:"Languages Spoken", stat3:"Programming Languages", stat4:"Security Focus Area",
+    eyebrow_skills:"Capabilities", skills_title:"What Ahmed works with.",
+    skills_desc:"A mix of security operations know-how and software development fundamentals.",
+    sk1_title:"SOC & Security Ops", sk1_desc:"Monitoring, triage and understanding of security practices protecting critical systems.",
+    sk2_title:"Networking (CCNA)", sk2_desc:"Core networking concepts and infrastructure fundamentals.",
+    sk3_title:"Linux", sk3_desc:"Comfortable operating and troubleshooting in Linux environments.",
+    sk4_title:"Full Stack Development", sk4_desc:"Building applications across the front end and back end.",
+    sk5_title:"Programming Languages", sk5_desc:"Java, Python and R for scripting, automation and application logic.",
+    sk6_title:"Databases (SQL)", sk6_desc:"Fundamentals of relational databases and query writing.",
+    eyebrow_edu:"Background", edu_title:"Education.",
+    edu1_tag:"BACHELOR'S DEGREE", edu1_title:"Computer Science (Baccalaureate)", edu1_school:"Alexandria National University · CGPA 3.8",
+    chip1:"Full Stack Development", chip2:"Database Basics (SQL)", chip3:"Programming & Scripting", chip4:"Java · Python · R", chip5:"Problem-Solving", chip6:"Networking (CCNA) Basics", chip7:"Linux Basics",
+    edu2_tag:"HIGH SCHOOL DIPLOMA", edu2_title:"Zahran Language Schools", edu2_school:"General Diploma",
+    chip_lang1:"Arabic — Native", chip_lang2:"English — Fluent", chip_lang3:"German — Basic", chip_lang4:"Italian — Basic",
+    eyebrow_cert:"Recognition", cert_title:"Certificates.", cert_desc:"Verified proof of continued learning and hands-on training.",
+    cert_verified:"VERIFIED", cert_name:"Certificate of Attendance — Generative AI",
+    cert_body:"Awarded for participation, completion and understanding of the principles, approaches and best practices of Generative AI, including prompt engineering and responsible AI use.",
+    cert_field1:"Recipient", cert_field2:"Focus Area", cert_field2_val:"Generative AI", cert_field3:"Status", cert_field3_val:"Completed",
+    eyebrow_contact:"Let's Connect", contact_title:"Open to opportunities.",
+    contact_desc:"Reach out about SOC analyst roles, development work, or a collaboration.",
+    footer_text:"Built for Ahmed Salah — SOC Analyst & Developer"
+  },
+  ar: {
+    brandname:"أحمد_صلاح",
+    nav_about:"نبذة", nav_skills:"المهارات", nav_edu:"التعليم", nav_cert:"الشهادات", nav_contact:"تواصل",
+    term1:"من أنا", term_role:"محلل أمن سيبراني / مبرمج", term2:"عرض السجل",
+    term_status:"[نشط] المراقبة قائمة — التهديدات تحت السيطرة، والكود جاهز.",
+    hero_title:'أحمي الأنظمة<br>و<span class="accent">أبنيها</span>.',
+    hero_lede:"أحمد صلاح — محلل أمن سيبراني (SOC) ومبرمج، يراقب السجلات نهارًا ويكتب الكود ليلًا. متمكن في الشبكات وعمليات الأمن السيبراني وتطوير البرمجيات المتكاملة.",
+    tag1:"تحليل أمني (SOC)", tag2:"شبكات (CCNA)", tag3:"لينكس", tag4:"تطوير برمجيات متكامل", tag5:"جافا · بايثون · R", tag6:"SQL",
+    cta1:"عرض الشهادات", cta2:"تواصل معي",
+    eyebrow_about:"نبذة", about_title:"عقلية أمنية، وأيدي بانية.",
+    about_p1:"أحمد طالب علوم حاسب و<strong>محلل أمن سيبراني</strong> ينظر إلى التقنية من الجانبين — حماية الأنظمة وبناؤها.",
+    about_p2:"يجمع عمله بين مراقبة التهديدات والوعي بالحوادث الأمنية، وبين البرمجة العملية التي تشمل التطوير المتكامل وقواعد البيانات والبرمجة النصية.",
+    about_p3:"يشعر بالارتياح سواء في قراءة سجل شبكة أو في كتابة تطبيق، مع أساس متين في لينكس ومبادئ الشبكات وحل المشكلات.",
+    stat1:"المعدل التراكمي — علوم الحاسب", stat2:"عدد اللغات", stat3:"لغات البرمجة", stat4:"مجال التركيز الأمني",
+    eyebrow_skills:"القدرات", skills_title:"مجالات عمل أحمد.",
+    skills_desc:"مزيج من خبرة عمليات الأمن السيبراني وأساسيات تطوير البرمجيات.",
+    sk1_title:"عمليات الأمن السيبراني", sk1_desc:"المراقبة والفرز وفهم ممارسات الأمان التي تحمي الأنظمة الحساسة.",
+    sk2_title:"الشبكات (CCNA)", sk2_desc:"المفاهيم الأساسية للشبكات والبنية التحتية.",
+    sk3_title:"لينكس", sk3_desc:"مرتاح في التعامل مع بيئات لينكس واستكشاف الأخطاء وإصلاحها.",
+    sk4_title:"تطوير برمجيات متكامل", sk4_desc:"بناء التطبيقات على مستوى الواجهة والخلفية.",
+    sk5_title:"لغات البرمجة", sk5_desc:"جافا وبايثون و R للبرمجة النصية والأتمتة ومنطق التطبيقات.",
+    sk6_title:"قواعد البيانات (SQL)", sk6_desc:"أساسيات قواعد البيانات العلائقية وكتابة الاستعلامات.",
+    eyebrow_edu:"الخلفية العلمية", edu_title:"التعليم.",
+    edu1_tag:"درجة البكالوريوس", edu1_title:"علوم الحاسب (بكالوريوس)", edu1_school:"جامعة الإسكندرية الوطنية · معدل تراكمي 3.8",
+    chip1:"تطوير برمجيات متكامل", chip2:"أساسيات قواعد البيانات (SQL)", chip3:"البرمجة والسكريبت", chip4:"جافا · بايثون · R", chip5:"حل المشكلات", chip6:"أساسيات الشبكات (CCNA)", chip7:"أساسيات لينكس",
+    edu2_tag:"الثانوية العامة", edu2_title:"مدارس زهران للغات", edu2_school:"دبلوم عام",
+    chip_lang1:"العربية — اللغة الأم", chip_lang2:"الإنجليزية — طلاقة", chip_lang3:"الألمانية — أساسي", chip_lang4:"الإيطالية — أساسي",
+    eyebrow_cert:"التقدير", cert_title:"الشهادات.", cert_desc:"إثبات موثّق على التعلّم المستمر والتدريب العملي.",
+    cert_verified:"موثّقة", cert_name:"شهادة حضور — الذكاء الاصطناعي التوليدي",
+    cert_body:"مُنحت تقديرًا للمشاركة والإتمام وفهم مبادئ ومنهجيات وأفضل ممارسات الذكاء الاصطناعي التوليدي، بما في ذلك هندسة الأوامر والاستخدام المسؤول للذكاء الاصطناعي.",
+    cert_field1:"المستلم", cert_field2:"مجال التركيز", cert_field2_val:"الذكاء الاصطناعي التوليدي", cert_field3:"الحالة", cert_field3_val:"مكتملة",
+    eyebrow_contact:"تواصل معي", contact_title:"متاح لفرص العمل.",
+    contact_desc:"تواصل معي بخصوص وظائف محلل أمن سيبراني، أعمال تطوير، أو تعاون مشترك.",
+    footer_text:"موقع أحمد صلاح — محلل أمن سيبراني ومبرمج"
+  }
+};
+
+function setLang(lang){
+  const dict = i18n[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    if(dict[key] !== undefined){ el.innerHTML = dict[key]; }
+  });
+  document.body.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+  document.documentElement.setAttribute('lang', lang);
+  document.getElementById('btn-en').classList.toggle('active', lang==='en');
+  document.getElementById('btn-ar').classList.toggle('active', lang==='ar');
+  localStorage && (window.__lang = lang);
+}
+
+// init
+setLang('en');
+
+// scroll reveal
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target); } });
+},{threshold:0.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+
+</body>
+</html>
